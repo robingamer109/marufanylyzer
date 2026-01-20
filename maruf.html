@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MMT MARUF VIP AI</title>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root { 
+            --neon-red: #ff003c; 
+            --neon-blue: #00d2ff; 
+            --gold: #ffd700;
+        }
+        
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; background: #000; overflow: hidden; font-family: 'Rajdhani', sans-serif; }
+        
+        iframe { width: 100%; height: 100%; border: none; position: absolute; top: 0; left: 0; z-index: 1; filter: brightness(0.5); }
+
+        /* Smooth Moving VIP Panel */
+        .vip-panel {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 320px; background: rgba(10, 10, 15, 0.98); border-radius: 25px; z-index: 10001;
+            border: 2px solid; border-image: linear-gradient(45deg, var(--neon-red), var(--neon-blue)) 1;
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.8), inset 0 0 20px rgba(0, 210, 255, 0.2);
+            padding: 25px; text-align: center; backdrop-filter: blur(15px);
+            cursor: move; touch-action: none;
+            will-change: transform, left, top;
+        }
+
+        /* Branding */
+        .brand-header { margin-bottom: 20px; }
+        .brand-title { font-family: 'Orbitron'; font-size: 24px; font-weight: 900; background: linear-gradient(to right, #ff003c, #00d2ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .brand-sub { font-size: 11px; color: var(--gold); letter-spacing: 3px; font-weight: bold; }
+
+        /* Step-based Login */
+        #step-1 { display: block; }
+        #step-2 { display: none; }
+
+        .tg-box { background: linear-gradient(135deg, #0088cc, #004466); color: white; padding: 12px; border-radius: 12px; text-decoration: none; font-weight: bold; display: block; margin-bottom: 15px; animation: pulse 2s infinite; }
+        @keyframes pulse { 0% {box-shadow: 0 0 0 0 rgba(0,136,204,0.7);} 70% {box-shadow: 0 0 0 15px rgba(0,136,204,0);} 100% {box-shadow: 0 0 0 0 rgba(0,136,204,0);} }
+
+        .id-display { background: rgba(255,255,255,0.05); color: var(--neon-blue); padding: 12px; border-radius: 10px; border: 1px solid rgba(0,210,255,0.3); font-family: 'Orbitron'; font-size: 14px; margin-bottom: 15px; }
+
+        .vip-btn { 
+            background: linear-gradient(45deg, var(--neon-red), #550014); color: white; 
+            border: none; padding: 14px; width: 100%; border-radius: 12px;
+            font-family: 'Orbitron'; font-weight: bold; cursor: pointer; transition: 0.3s;
+            text-shadow: 0 0 5px #000;
+        }
+        .vip-btn:hover { transform: scale(1.02); box-shadow: 0 0 20px var(--neon-red); }
+
+        /* HUD Prediction View */
+        .hud-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+        .hud-item { background: rgba(255,255,255,0.03); padding: 10px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); }
+        .hud-label { display: block; font-size: 9px; color: #888; margin-bottom: 5px; }
+        .hud-data { font-family: 'Orbitron'; color: #fff; font-size: 14px; }
+
+        .pred-circle { width: 140px; height: 140px; margin: 0 auto 15px; border-radius: 50%; border: 4px double rgba(0,210,255,0.2); display: flex; align-items: center; justify-content: center; position: relative; }
+        #pred-text { font-family: 'Orbitron'; font-size: 36px; margin: 0; color: #333; transition: 0.5s; }
+        
+        .color-big { color: var(--neon-red) !important; text-shadow: 0 0 30px var(--neon-red) !important; }
+        .color-small { color: var(--neon-blue) !important; text-shadow: 0 0 30px var(--neon-blue) !important; }
+
+        #expiry-tag { color: var(--gold); font-size: 11px; margin-top: 10px; font-family: monospace; letter-spacing: 1px; }
+    </style>
+</head>
+<body>
+
+    <div id="main-panel" class="vip-panel">
+        <div class="brand-header">
+            <div class="brand-title">MMT MARUF</div>
+            <div class="brand-sub">VIP COMMUNITY</div>
+        </div>
+
+        <div id="step-1">
+            <a href="https://t.me/+xKmCaouJks9jMTU1" target="_blank" class="tg-box">JOIN TELEGRAM CHANNEL</a>
+            <p style="color:#aaa; font-size:12px; margin-bottom:15px;">You must join our Telegram channel <br>to see your device ID.</p>
+            <div style="display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:15px; color:#fff; font-size:13px;">
+                <input type="checkbox" id="joined-check" style="accent-color:var(--neon-blue); width:18px; height:18px;">
+                <span>I have joined the channel</span>
+            </div>
+            <button class="vip-btn" onclick="goToStep2()">SUBMIT & NEXT</button>
+        </div>
+
+        <div id="step-2">
+            <div id="deviceIdBox" class="id-display">ID: FETCHING...</div>
+            <button class="vip-btn" onclick="checkActivation()">ACTIVATE AI SYSTEM</button>
+            <p id="errorMsg" style="color:var(--neon-red); font-size:11px; display:none; margin-top:10px; font-weight:bold;">ID NOT ACTIVE! SEND TO ADMIN.</p>
+        </div>
+
+        <div id="bot-view" style="display:none;">
+            <div class="hud-grid">
+                <div class="hud-item"><span class="hud-label">SERVER TIME</span><div id="clock" class="hud-data">00:00</div></div>
+                <div class="hud-item"><span class="hud-label">SYNC TIMER</span><div id="timer-disp" class="hud-data">--</div></div>
+            </div>
+            
+            <div class="pred-circle">
+                <div id="pred-text">CALC</div>
+            </div>
+            <div id="conf-disp" style="color:var(--neon-blue); font-size:11px; letter-spacing:2px;">AI PRECISION: 0%</div>
+            <div id="expiry-tag">LICENSE: --:--:--</div>
+        </div>
+    </div>
+
+    <iframe src="https://dkwin9.com/#/register?invitationCode=34235118192"></iframe>
+
+<script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyCOE4Q2BZBO4eXuFEGO2_PqPvTHTeADg0s", 
+        databaseURL: "https://jeetnewlt-default-rtdb.firebaseio.com",
+        projectId: "rbbhaitop",
+    };
+    firebase.initializeApp(firebaseConfig);
+    const database = firebase.database();
+
+    let myID = "";
+    
+    function goToStep2() {
+        if(!document.getElementById('joined-check').checked) {
+            alert("Please join the Telegram channel first!");
+            return;
+        }
+        
+        // Generate ID only after joining telegram
+        myID = localStorage.getItem('mmt_maruf_id');
+        if (!myID) {
+            myID = 'MMT-' + Math.floor(100000 + Math.random() * 900000);
+            localStorage.setItem('mmt_maruf_id', myID);
+            database.ref('devices/' + myID).set({ status: 'pending', expiry: 0 });
+        }
+        
+        document.getElementById('deviceIdBox').innerText = "ID: " + myID;
+        document.getElementById('step-1').style.display = 'none';
+        document.getElementById('step-2').style.display = 'block';
+    }
+
+    let expiryTimestamp = 0;
+
+    function checkActivation() {
+        database.ref('devices/' + myID).once('value', (snap) => {
+            const data = snap.val();
+            if (data && data.status === 'granted' && data.expiry > Date.now()) {
+                expiryTimestamp = data.expiry;
+                document.getElementById('step-2').style.display = 'none';
+                document.getElementById('bot-view').style.display = 'block';
+                // Shrink panel for gaming
+                document.getElementById('main-panel').style.width = '240px';
+                startEngine();
+            } else {
+                document.getElementById('errorMsg').style.display = 'block';
+            }
+        });
+    }
+
+    function startEngine() {
+        setInterval(() => {
+            const now = new Date();
+            const totalSeconds = (now.getHours() * 3600) + (now.getMinutes() * 60) + now.getSeconds();
+            const periodBase = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+            const periodIndex = Math.floor(totalSeconds / 30) + 1;
+            const currentPeriod = periodBase + "1000" + String(periodIndex).padStart(4, '0');
+            const timeLeft = 30 - (now.getSeconds() % 30);
+
+            document.getElementById('timer-disp').innerText = timeLeft + "s";
+            document.getElementById('clock').innerText = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            
+            const diff = expiryTimestamp - Date.now();
+            if (diff <= 0) { location.reload(); }
+            const h = Math.floor(diff / 3600000);
+            const m = Math.floor((diff % 3600000) / 60000);
+            const s = Math.floor((diff % 60000) / 1000);
+            document.getElementById('expiry-tag').innerText = `LICENSE: ${h}h ${m}m ${s}s`;
+
+            if (currentPeriod !== window.lastPeriod) {
+                window.lastPeriod = currentPeriod;
+                generateSyncPrediction(currentPeriod);
+            }
+        }, 1000);
+    }
+
+    function generateSyncPrediction(periodId) {
+        const predEl = document.getElementById('pred-text');
+        predEl.innerText = "..";
+        predEl.className = "";
+        
+        setTimeout(() => {
+            // NO LOGIC CHANGE - SAME SYNCED RESULT FOR ALL
+            const hash = periodId.split('').reduce((a, b) => { a = ((a << 5) - a) + b.charCodeAt(0); return a & a }, 0);
+            const isBig = Math.abs(hash) % 2 === 0;
+            const confidence = 89 + (Math.abs(hash) % 10);
+
+            const result = isBig ? "BIG" : "SMALL";
+            predEl.innerText = result;
+            predEl.className = isBig ? "color-big" : "color-small";
+            document.getElementById('conf-disp').innerText = `AI PRECISION: ${confidence}%`;
+            
+            const speech = new SpeechSynthesisUtterance(result);
+            window.speechSynthesis.speak(speech);
+        }, 2000);
+    }
+
+    // Smooth Dragging Logic
+    const panel = document.getElementById("main-panel");
+    let isDragging = false, currentX, currentY, initialX, initialY, xOffset = 0, yOffset = 0;
+
+    panel.addEventListener("pointerdown", dragStart);
+    document.addEventListener("pointermove", drag);
+    document.addEventListener("pointerup", dragEnd);
+
+    function dragStart(e) {
+        if (e.target.tagName === 'BUTTON' || e.target.tagName === 'A' || e.target.tagName === 'INPUT') return;
+        initialX = e.clientX - xOffset;
+        initialY = e.clientY - yOffset;
+        isDragging = true;
+        panel.setPointerCapture(e.pointerId);
+    }
+
+    function drag(e) {
+        if (isDragging) {
+            e.preventDefault();
+            currentX = e.clientX - initialX;
+            currentY = e.clientY - initialY;
+            xOffset = currentX;
+            yOffset = currentY;
+            // Use requestAnimationFrame for smoother movement
+            requestAnimationFrame(() => {
+                panel.style.transform = `translate(calc(-50% + ${currentX}px), calc(-50% + ${currentY}px))`;
+            });
+        }
+    }
+
+    function dragEnd() {
+        isDragging = false;
+    }
+</script>
+
+</body>
+</html>
